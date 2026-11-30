@@ -40,13 +40,13 @@ window.DESCRIPTIONS = {
     `
   },
   'alter-q-2': {
-    video: 'videos/每一层都有阳台的楼1/1/1.mp4',
+    video: 'https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/youyantai1/1/1.mp4',
     title: '1楼快速到空调上',
     keybind: 'Q',
     html: `
       <p>快速从1楼到空调上（楼梯-空调）</p>
-      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/每一层都有阳台的楼1/1/alter-q-1.png" alt="虚空通道示意图">
-      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/每一层都有阳台的楼1/1/alter-q-2.png" alt="虚空枢纽示意图">
+      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/youyantai1/1/alter-q-1.png" alt="虚空通道示意图">
+      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/youyantai1/1/alter-q-2.png" alt="虚空枢纽示意图">
     `
   },
 /* ===== 变幻 Z ===== */
