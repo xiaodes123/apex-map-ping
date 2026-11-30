@@ -361,6 +361,7 @@
     z-index: 3;
   }
 
+  /* ===== 工具栏 ===== */
   #toolbar {
     margin-top: 12px;
     display: flex;
@@ -376,6 +377,152 @@
     color: #eee;
   }
   #toolbar button:hover { background: #555; }
+
+  /* ===== 悬停预览条（垂直上下滑动，只用于 Alter） ===== */
+  #marker-preview {
+    display: none;
+    position: fixed;
+    z-index: 80;
+    left: 0; top: 0;
+    width: 220px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 8px;
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    flex-direction: column;
+    gap: 6px;
+  }
+  #marker-preview.active {
+    display: flex;
+  }
+  #marker-preview::-webkit-scrollbar {
+    width: 6px;
+  }
+  #marker-preview::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 3px;
+  }
+  .preview-label {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 2px;
+    flex: 0 0 auto;
+  }
+  .preview-item {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid #3a3a3a;
+    background: #2a2a2a;
+    color: #bbb;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .preview-item:hover {
+    background: #333;
+    color: #00c8ff;
+    border-color: #00c8ff;
+  }
+
+  /* ===== 预览详情小窗（尺寸由 JS 控制，默认 320×420） ===== */
+  #preview-detail {
+    display: none;
+    position: fixed;
+    z-index: 85;
+    width: 320px;
+    max-width: 92vw;
+    max-height: 420px;
+    background: #1a1a1a;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #preview-detail.active { display: flex; }
+
+  #preview-detail .pd-media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    flex: 0 0 auto;
+    overflow: hidden;
+  }
+  #preview-detail .pd-media video,
+  #preview-detail .pd-media iframe {
+    width: 100%; height: 100%;
+    border: none;
+    display: block;
+    background: #000;
+  }
+
+  /* 标题栏：左标题 + 右尺寸调节 */
+  #preview-detail .pd-title {
+    padding: 8px 10px 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    flex: 0 0 auto;
+    border-bottom: 1px solid #2a2a2a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #preview-detail .pd-title-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #preview-detail .pd-size-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+  #preview-detail .pd-size-ctrl input[type="range"] {
+    width: 68px;
+    accent-color: #00c8ff;
+    cursor: pointer;
+    margin: 0;
+  }
+  #preview-detail .pd-size-val {
+    font-size: 11px;
+    font-weight: 500;
+    color: #00c8ff;
+    min-width: 32px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #preview-detail .pd-body {
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #bbb;
+    line-height: 1.6;
+    overflow-y: auto;
+    flex: 1 1 auto;
+  }
+  #preview-detail .pd-body img {
+    max-width: 100%;
+    border-radius: 4px;
+    margin: 6px 0;
+    display: block;
+  }
+  #preview-detail .pd-body p { margin: 4px 0; }
+  #preview-detail .pd-body ul,
+  #preview-detail .pd-body ol { padding-left: 16px; margin: 4px 0; }
+  #preview-detail .pd-body strong { color: #eee; }
 
   /* ===== 弹窗 ===== */
   #modal-overlay {
@@ -544,6 +691,7 @@
       padding: 12px;
     }
     .modal-tab { flex: 0 0 auto; }
+  }
 
   /* ===== 变幻 Q 蓝色 ===== */
   .marker[data-skill="alter-q"] {
@@ -563,7 +711,6 @@
   .marker[data-skill="alter-z"]:hover {
     background: rgb(190, 140, 255);
     box-shadow: 0 0 10px 3px rgba(160, 90, 255, 1);
-  }
   }
 </style>
 </head>
@@ -638,6 +785,9 @@
   <button id="reset">重置</button>
 </div>
 
+<div id="marker-preview"></div>
+<div id="preview-detail"></div>
+
 <div id="modal-overlay">
   <div id="modal-box">
     <button id="modal-close">&times;</button>
@@ -666,6 +816,8 @@
 
   var HOVER_PAD = 22;
   var HIDE_DELAY = 150;
+  var PREVIEW_DELAY = 500;
+  var DETAIL_HIDE_DELAY = 250;
   var modalOpen = false;
 
   var DESCS = window.DESCRIPTIONS || {};
@@ -780,6 +932,10 @@
   var overlayLayer = document.getElementById('overlay-layer');
   var labelLayer = document.getElementById('label-layer');
   var labelToggle = document.getElementById('labelToggle');
+  var previewEl = document.getElementById('marker-preview');
+  var previewDetailEl = document.getElementById('preview-detail');
+
+  var previewWidth = 320;   // 小窗当前宽度，默认 320
 
   /* ===== 缩放和平移 ===== */
   var zoom = 1, panX = 0, panY = 0;
@@ -931,6 +1087,270 @@
     }, HIDE_DELAY);
   }
 
+  /* ===== 悬停预览条 ===== */
+  var previewTimer = null;
+  var detailHideTimer = null;
+
+  function buildItems(group) {
+    var items = [];
+    if (group.rects.length > 0) {
+      group.rects.forEach(function(r) {
+        var d = getDesc(r.data.descKey);
+        items.push({
+          label: d.title || '落点',
+          video: d.video || '',
+          title: d.title || '',
+          keybind: d.keybind || '',
+          html: d.html || ''
+        });
+      });
+    } else {
+      var keys = group.data.descKey;
+      if (!Array.isArray(keys)) keys = [keys];
+      keys.forEach(function(k) {
+        var d = getDesc(k);
+        items.push({
+          label: d.title || '标记',
+          video: d.video || '',
+          title: d.title || '',
+          keybind: d.keybind || '',
+          html: d.html || ''
+        });
+      });
+    }
+    return items;
+  }
+
+  function showPreview(group) {
+    if (previewTimer) {
+      clearTimeout(previewTimer);
+      previewTimer = null;
+    }
+    hidePreviewDetailNow();
+    var items = buildItems(group);
+    previewEl.innerHTML = '';
+    if (items.length === 0) {
+      previewEl.classList.remove('active');
+      return;
+    }
+    var tip = document.createElement('span');
+    tip.className = 'preview-label';
+    tip.textContent = '点击查看：';
+    previewEl.appendChild(tip);
+
+    items.forEach(function(item, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preview-item';
+      btn.textContent = item.label;
+      btn.title = item.label;
+      btn.addEventListener('click', function() {
+        openModal(group, i);
+      });
+      btn.addEventListener('mouseenter', function() {
+        showPreviewDetail(btn, item);
+      });
+      btn.addEventListener('mouseleave', scheduleHidePreviewDetail);
+      previewEl.appendChild(btn);
+    });
+    previewEl.classList.add('active');
+    positionPreview();
+  }
+
+  function positionPreview() {
+    var pw = previewEl.offsetWidth;
+    var ph = previewEl.offsetHeight;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var offset = 16;
+    var margin = 8;
+
+    var left = lastMouseX + offset;
+    var top = lastMouseY + offset;
+
+    if (left + pw > vw - margin) left = lastMouseX - pw - offset;
+    if (top + ph > vh - margin) top = lastMouseY - ph - offset;
+
+    if (left < margin) left = margin;
+    if (top < margin) top = margin;
+
+    previewEl.style.left = left + 'px';
+    previewEl.style.top = top + 'px';
+  }
+
+  function scheduleHidePreview() {
+    if (previewTimer) clearTimeout(previewTimer);
+    previewTimer = setTimeout(function() {
+      previewTimer = null;
+      previewEl.classList.remove('active');
+      previewEl.innerHTML = '';
+      hidePreviewDetailNow();
+    }, PREVIEW_DELAY);
+  }
+
+  function hidePreviewNow() {
+    if (previewTimer) {
+      clearTimeout(previewTimer);
+      previewTimer = null;
+    }
+    previewEl.classList.remove('active');
+    previewEl.innerHTML = '';
+    hidePreviewDetailNow();
+  }
+
+  /* ===== 预览详情小窗 ===== */
+  function showPreviewDetail(btn, item) {
+    if (detailHideTimer) {
+      clearTimeout(detailHideTimer);
+      detailHideTimer = null;
+    }
+    if (previewTimer) {
+      clearTimeout(previewTimer);
+      previewTimer = null;
+    }
+
+    previewDetailEl.innerHTML = '';
+
+    if (item.video) {
+      var mediaWrap = document.createElement('div');
+      mediaWrap.className = 'pd-media';
+      if (item.video.indexOf('embed') === -1) {
+        var v = document.createElement('video');
+        v.src = item.video;
+        v.muted = true;
+        v.autoplay = true;
+        v.loop = true;
+        v.playsInline = true;
+        mediaWrap.appendChild(v);
+      } else {
+        var sep = item.video.indexOf('?') === -1 ? '?' : '&';
+        var iframe = document.createElement('iframe');
+        iframe.src = item.video + sep + 'autoplay=1&mute=1';
+        iframe.allow = 'autoplay; encrypted-media';
+        mediaWrap.appendChild(iframe);
+      }
+      previewDetailEl.appendChild(mediaWrap);
+    }
+
+    // 标题栏：左标题 + 右尺寸调节
+    var titleBar = document.createElement('div');
+    titleBar.className = 'pd-title';
+
+    var titleText = document.createElement('span');
+    titleText.className = 'pd-title-text';
+    titleText.textContent = item.title || '';
+    titleBar.appendChild(titleText);
+
+    var sizeCtrl = document.createElement('div');
+    sizeCtrl.className = 'pd-size-ctrl';
+
+    var range = document.createElement('input');
+    range.type = 'range';
+    range.min = '240';
+    range.max = '760';
+    range.step = '20';
+    range.value = String(previewWidth);
+    range.title = '调整预览大小';
+
+    var sizeVal = document.createElement('span');
+    sizeVal.className = 'pd-size-val';
+    sizeVal.textContent = previewWidth + 'px';
+
+    range.addEventListener('input', function() {
+      previewWidth = parseInt(range.value, 10) || 320;
+      var h = Math.round(previewWidth * 1.3125);
+      previewDetailEl.style.width = previewWidth + 'px';
+      previewDetailEl.style.maxHeight = h + 'px';
+      sizeVal.textContent = previewWidth + 'px';
+      if (previewDetailEl.__anchorBtn) {
+        positionPreviewDetail(previewDetailEl.__anchorBtn);
+      }
+    });
+
+    sizeCtrl.appendChild(range);
+    sizeCtrl.appendChild(sizeVal);
+    titleBar.appendChild(sizeCtrl);
+    previewDetailEl.appendChild(titleBar);
+
+    var body = document.createElement('div');
+    body.className = 'pd-body';
+    body.innerHTML = item.html || '';
+    previewDetailEl.appendChild(body);
+
+    // 应用当前尺寸
+    previewDetailEl.style.width = previewWidth + 'px';
+    previewDetailEl.style.maxHeight = Math.round(previewWidth * 1.3125) + 'px';
+
+    previewDetailEl.__anchorBtn = btn;
+    previewDetailEl.classList.add('active');
+    positionPreviewDetail(btn);
+  }
+
+  function positionPreviewDetail(btn) {
+    if (!btn || typeof btn.getBoundingClientRect !== 'function') return;
+    var pw = previewDetailEl.offsetWidth;
+    var ph = previewDetailEl.offsetHeight;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var margin = 8;
+    var offset = 8;
+
+    var rect = btn.getBoundingClientRect();
+    var left = rect.right + offset;
+    var top = rect.top;
+
+    if (left + pw > vw - margin) left = rect.left - pw - offset;
+    if (top + ph > vh - margin) top = vh - ph - margin;
+    if (top < margin) top = margin;
+    if (left < margin) left = margin;
+
+    previewDetailEl.style.left = left + 'px';
+    previewDetailEl.style.top = top + 'px';
+  }
+
+  function scheduleHidePreviewDetail() {
+    if (detailHideTimer) clearTimeout(detailHideTimer);
+    detailHideTimer = setTimeout(function() {
+      detailHideTimer = null;
+      previewDetailEl.classList.remove('active');
+      previewDetailEl.innerHTML = '';
+      previewDetailEl.__anchorBtn = null;
+    }, DETAIL_HIDE_DELAY);
+  }
+
+  function hidePreviewDetailNow() {
+    if (detailHideTimer) {
+      clearTimeout(detailHideTimer);
+      detailHideTimer = null;
+    }
+    previewDetailEl.classList.remove('active');
+    previewDetailEl.innerHTML = '';
+    previewDetailEl.__anchorBtn = null;
+  }
+
+  previewEl.addEventListener('mouseenter', function() {
+    if (previewTimer) {
+      clearTimeout(previewTimer);
+      previewTimer = null;
+    }
+  });
+  previewEl.addEventListener('mouseleave', scheduleHidePreview);
+
+  previewDetailEl.addEventListener('mouseenter', function() {
+    if (detailHideTimer) {
+      clearTimeout(detailHideTimer);
+      detailHideTimer = null;
+    }
+    if (previewTimer) {
+      clearTimeout(previewTimer);
+      previewTimer = null;
+    }
+  });
+  previewDetailEl.addEventListener('mouseleave', function() {
+    scheduleHidePreviewDetail();
+    scheduleHidePreview();
+  });
+
   /* ===== 渲染标记 ===== */
   function renderMarkers() {
     overlayLayer.innerHTML = '';
@@ -939,6 +1359,7 @@
     var list = MAPS[currentMap].markers || [];
     list.forEach(function(data) {
       var skill = data.skill || '';
+      var hasRects = (data.rects && data.rects.length > 0) || !!data.rect;
       var group = {
         data: data,
         dot: null,
@@ -952,12 +1373,35 @@
       dot.className = 'marker';
       dot.setAttribute('data-skill', skill);
       dot.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
-      dot.addEventListener('click', function(e) {
-        e.stopPropagation();
-        openModal(group, 0);
-      });
-      dot.addEventListener('mouseenter', function() { showGroup(group); });
-      dot.addEventListener('mouseleave', function() { scheduleHide(group); });
+
+      if (hasRects) {
+        // 有落点：圆点悬停只显示范围圈和落点，不显示预览条
+        // 点击圆点打开弹窗，列出全部落点介绍
+        dot.addEventListener('click', function(e) {
+          e.stopPropagation();
+          openModal(group, 0);
+        });
+        dot.addEventListener('mouseenter', function() {
+          showGroup(group);
+        });
+        dot.addEventListener('mouseleave', function() {
+          scheduleHide(group);
+        });
+      } else {
+        // 没落点：圆点悬停显示预览条，点击打开弹窗
+        dot.addEventListener('click', function(e) {
+          e.stopPropagation();
+          openModal(group, 0);
+        });
+        dot.addEventListener('mouseenter', function() {
+          showGroup(group);
+          showPreview(group);
+        });
+        dot.addEventListener('mouseleave', function() {
+          scheduleHide(group);
+          scheduleHidePreview();
+        });
+      }
       overlayLayer.appendChild(dot);
       group.dot = dot;
 
@@ -965,8 +1409,12 @@
         var hoverZone = document.createElement('div');
         hoverZone.className = 'marker-hover-zone';
         hoverZone.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
-        hoverZone.addEventListener('mouseenter', function() { showGroup(group); });
-        hoverZone.addEventListener('mouseleave', function() { scheduleHide(group); });
+        hoverZone.addEventListener('mouseenter', function() {
+          showGroup(group);
+        });
+        hoverZone.addEventListener('mouseleave', function() {
+          scheduleHide(group);
+        });
         overlayLayer.appendChild(hoverZone);
         group.hoverZone = hoverZone;
 
@@ -992,12 +1440,18 @@
         rect.className = 'marker-rect';
 
         rect.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
+        // 点长方形：只显示这个落点本身，不列其他落点
         rect.addEventListener('click', function(e) {
           e.stopPropagation();
-          openModal(group, idx);
+          openModal(group, idx, true);
         });
-        rect.addEventListener('mouseenter', function() { showGroup(group); });
-        rect.addEventListener('mouseleave', function() { scheduleHide(group); });
+        // 悬停长方形：只显示范围圈等，不显示预览条
+        rect.addEventListener('mouseenter', function() {
+          showGroup(group);
+        });
+        rect.addEventListener('mouseleave', function() {
+          scheduleHide(group);
+        });
 
         overlayLayer.appendChild(rect);
 
@@ -1095,6 +1549,7 @@
 
     activeSkills = [];
     zoom = 1; panX = 0; panY = 0;
+    hidePreviewNow();
     applyTransform();
 
     mapImg.src = MAPS[key].image;
@@ -1150,36 +1605,34 @@
     videoEl.load();
   }
 
-  function openModal(group, activeIndex) {
-    var items = [];
-    if (group.rects.length > 0) {
-      // 有落点：只列落点
-      group.rects.forEach(function(r) {
-        var d = getDesc(r.data.descKey);
-        items.push({
-          label: d.title || '落点',
-          video: d.video || '',
-          title: d.title || '',
-          keybind: d.keybind || '',
-          html: d.html || ''
-        });
-      });
-    } else {
-      // 没落点：descKey 支持字符串或数组
-      var keys = group.data.descKey;
-      if (!Array.isArray(keys)) keys = [keys];
-      keys.forEach(function(k) {
-        var d = getDesc(k);
-        items.push({
-          label: d.title || '标记',
-          video: d.video || '',
-          title: d.title || '',
-          keybind: d.keybind || '',
-          html: d.html || ''
-        });
-      });
+  function renderModalItem(item) {
+    if (!item) return;
+    setVideo(item.video);
+    titleEl.textContent = item.title || '';
+    keybindEl.textContent = item.keybind || '';
+    keybindEl.style.display = keybindEl.textContent ? 'inline-block' : 'none';
+    descEl.innerHTML = item.html || '';
+  }
+
+  function openModal(group, activeIndex, single) {
+    hidePreviewNow();
+    var items = buildItems(group);
+    if (items.length === 0) return;
+
+    if (activeIndex == null) activeIndex = 0;
+    if (activeIndex < 0 || activeIndex >= items.length) activeIndex = 0;
+
+    // 单条模式：只显示指定条目，无左侧栏
+    if (single) {
+      sidebarEl.innerHTML = '';
+      sidebarEl.style.display = 'none';
+      renderModalItem(items[activeIndex]);
+      modalOpen = true;
+      overlay.classList.add('active');
+      return;
     }
 
+    // 多条模式：左侧列出所有条目，可切换
     sidebarEl.innerHTML = '';
     var buttons = [];
 
@@ -1205,18 +1658,10 @@
       buttons.forEach(function(b, j) {
         b.classList.toggle('active', i === j);
       });
-      var item = items[i];
-      setVideo(item.video);
-      titleEl.textContent = item.title || '';
-      keybindEl.textContent = item.keybind || '';
-      keybindEl.style.display = keybindEl.textContent ? 'inline-block' : 'none';
-      descEl.innerHTML = item.html || '';
+      renderModalItem(items[i]);
     }
 
-    if (activeIndex == null) activeIndex = 0;
-    if (activeIndex < 0 || activeIndex >= items.length) activeIndex = 0;
     selectTab(activeIndex);
-
     modalOpen = true;
     overlay.classList.add('active');
   }
@@ -1263,7 +1708,6 @@
     imgViewerImg.src = '';
   }
 
-  // 事件委托：介绍区域里任何图片点击后全屏预览
   descEl.addEventListener('click', function(e) {
     if (e.target.tagName === 'IMG') {
       openImageViewer(e.target.src);
@@ -1276,7 +1720,6 @@
   overlay.addEventListener('click', function(e) { if (e.target === overlay) closeModal(); });
   document.addEventListener('keydown', function(e) {
     if (e.key !== 'Escape') return;
-    // 优先关图片预览，其次关弹窗
     if (imgViewer.classList.contains('active')) {
       closeImageViewer();
       return;
