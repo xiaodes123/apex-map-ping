@@ -6,7 +6,7 @@ window.DESCRIPTIONS = {
 
   /* ===== 变幻 Q：多条介绍 ===== */
   'alter-q': {
-    video: 'https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/1/1.mp4',
+    video: 'https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/zfxl1/1/1.mp4',
     title: '1楼快速到电梯楼顶',
     keybind: 'Q',
     html: `
@@ -15,28 +15,28 @@ window.DESCRIPTIONS = {
         <li>持续时间：约 15 秒</li>
         <li>冷却：约 30 秒</li>
       </ul>
-      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/正方形楼1/1/alter-q-1.png" alt="虚空通道示意图">
-      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/正方形楼1/1/alter-q-2.png" alt="虚空枢纽示意图">
+      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/zfxl1/1/alter-q-1.png" alt="虚空通道示意图">
+      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/zfxl1/1/alter-q-2.png" alt="虚空枢纽示意图">
     `
   },
   'alter-q-tip': {
-    video: 'https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/正方形楼1/2/1.mp4',
+    video: 'https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/zfxl1/2/1.mp4',
     title: '外围一楼到顶楼',
     keybind: 'Q',
     html: `
       <p>快速从1楼到顶楼（外围）</p>
-      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/正方形楼1/2/alter-q-1.png" alt="虚空通道示意图">
-      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/正方形楼1/2/alter-q-2.png" alt="虚空枢纽示意图">
+      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/zfxl1/2/alter-q-1.png" alt="虚空通道示意图">
+      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/zfxl1/2/alter-q-2.png" alt="虚空枢纽示意图">
     `
   },
   'alter-q-advanced': {
-    video: 'https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/正方形楼1/3/1.mp4',
+    video: 'https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/zfxl1/3/1.mp4',
     title: '外围一楼快速上4楼',
     keybind: 'Q',
     html: `
       <p>一楼快速上4楼（外围）</p>
-      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/正方形楼1/3/alter-q-1.png" alt="虚空通道示意图">
-      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/正方形楼1/3/alter-q-2.png" alt="虚空枢纽示意图">
+      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/zfxl1/3/alter-q-1.png" alt="虚空通道示意图">
+      <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/zfxl1/3/alter-q-2.png" alt="虚空枢纽示意图">
     `
   },
   'alter-q-2': {
