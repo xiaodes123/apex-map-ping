@@ -6,7 +6,7 @@ window.DESCRIPTIONS = {
 
   /* ===== 变幻 Q：多条介绍 ===== */
   'alter-q': {
-    video: 'videos/正方形楼1/1/1.mp4',
+    video: 'https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/%E6%AD%A3%E6%96%B9%E5%BD%A2%E6%A5%BC1/1/1.mp4',
     title: '1楼快速到电梯楼顶',
     keybind: 'Q',
     html: `
