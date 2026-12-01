@@ -131,10 +131,10 @@ window.DESCRIPTIONS = {
 
   'alter-q-5': {
     video: 'https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/dlq/syq1/1/1.mp4',
-    title: '水下快速到顶楼（右边房）',
+    title: '商业区快速从地面到负2层（电力区）',
     keybind: 'Q',
     html: `
-      <p>水下快速到顶楼，右边房</p>
+      <p>快速从地面到负2层</p>
       <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/dlq/syq1/1/2.png" alt="虚空通道示意图">
       <img class="desc-img" src="https://apex-map-ping.oss-cn-shenzhen.aliyuncs.com/videos/dlq/syq1/1/3.png" alt="虚空枢纽示意图">
     `
